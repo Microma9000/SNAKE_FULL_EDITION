@@ -13,7 +13,6 @@ RED = (255, 0, 0)
 OLIVE = (128, 128, 0)
 SILVER = (192, 192, 192)
 
-# Размеры окон
 SCREEN_SIZES = {
     "Small": (600, 480),
     "Medium": (800, 640),
@@ -44,13 +43,10 @@ def load_sound(filename):
         print(f"Звук не найден: {path}")
         return None
 
-# Звуковые эффекты
 eat_sound = load_sound("eat.wav")
 bonus_sound = load_sound("bonus.wav")
 death_sound = load_sound("death.wav")
-
-# Фоновая музыка
-background_music_path = os.path.join("sounds", "background.wav")   # ← поменяй имя файла, если нужно
+background_music_path = os.path.join("sounds", "background.wav")
 
 if os.path.exists(background_music_path):
     try:
@@ -103,7 +99,6 @@ def game_loop(mode, width, height):
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption(f"Змейка — {mode} Mode")
     
-    # Начальная змейка
     snake_body = [[WIDTH//2, HEIGHT//2]]
     for i in range(1, 4):
         snake_body.append([WIDTH//2 - i * SNAKE_SIZE, HEIGHT//2])
@@ -113,10 +108,9 @@ def game_loop(mode, width, height):
     score = 0
     speed = 10
     
-    # Препятствия только в HARD режиме
     obstacles = []
     if mode == "HARD":
-        for _ in range(15):
+        for _ in range(20):
             while True:
                 obs = [random.randrange(2, (WIDTH//SNAKE_SIZE)-2) * SNAKE_SIZE,
                        random.randrange(2, (HEIGHT//SNAKE_SIZE)-2) * SNAKE_SIZE]
@@ -135,10 +129,9 @@ def game_loop(mode, width, height):
     bonus_timer = 0
     bonus_active = False
     
-    # Запуск фоновой музыки (зацикливается автоматически)
     if background_music_path:
-        pygame.mixer.music.play(-1)      # -1 = бесконечный цикл
-        pygame.mixer.music.set_volume(0.35)   # громкость музыки
+        pygame.mixer.music.play(-1)
+        pygame.mixer.music.set_volume(0.35)
     
     running = True
     while running:
@@ -159,7 +152,6 @@ def game_loop(mode, width, height):
         
         direction = change_to
         
-        # Движение
         head = snake_body[0][:]
         if direction == 'UP':    head[1] -= SNAKE_SIZE
         elif direction == 'DOWN': head[1] += SNAKE_SIZE
@@ -168,7 +160,6 @@ def game_loop(mode, width, height):
         
         snake_body.insert(0, head)
         
-        # Съедание еды
         ate = (head == food_pos)
         if ate:
             score += 20 if is_bonus else 10
@@ -181,7 +172,6 @@ def game_loop(mode, width, height):
             elif eat_sound:
                 eat_sound.play()
             
-            # Новая еда
             if mode == "HARD" and random.random() < 0.28:
                 food_pos, is_bonus = generate_food(True)
             else:
@@ -189,14 +179,12 @@ def game_loop(mode, width, height):
         else:
             snake_body.pop()
         
-        # Таймер бонуса
         if bonus_active:
             bonus_timer -= 1
             if bonus_timer <= 0:
                 bonus_active = False
                 speed = max(8, speed - 3)
         
-        # Столкновения
         collision = False
         if (head[0] < 0 or head[0] >= WIDTH or head[1] < 0 or head[1] >= HEIGHT):
             collision = True
@@ -213,7 +201,6 @@ def game_loop(mode, width, height):
                 death_sound.play()
             running = False
         
-        # Отрисовка
         screen.fill(BLACK)
         
         for obs in obstacles:
@@ -235,12 +222,10 @@ def game_loop(mode, width, height):
         
         pygame.display.flip()
         clock.tick(speed)
-    
-    # Остановка музыки перед экраном смерти
+        
     if background_music_path:
         pygame.mixer.music.stop()
     
-    # Game Over экран
     screen.fill(BLACK)
     go_text = font_big.render('YOU DIED', True, RED)
     screen.blit(go_text, (WIDTH//2 - go_text.get_width()//2, HEIGHT//4))
@@ -252,7 +237,7 @@ def game_loop(mode, width, height):
 # ====================== ЗАПУСК ======================
 def main():
     selected_mode = 0
-    selected_size = 1   # Medium по умолчанию
+    selected_size = 1
     
     while True:
         draw_menu(selected_mode, selected_size)
